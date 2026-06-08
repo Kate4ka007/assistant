@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# English Assistant
 
-## Getting Started
+English Assistant is a Next.js chat app for practicing English:
+- conversational tutor responses via OpenRouter
+- soft grammar correction guidance
+- optional text-to-speech playback via Speechify
+- inline formatting in assistant messages (`*italic*`, `**bold**`, `***bold+italic***`, escaped `\*`)
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js 16 (App Router)
+- React 19 + TypeScript
+- Tailwind CSS 4
+- OpenAI SDK (configured for OpenRouter)
+- Speechify API client
+
+## Requirements
+
+- Node.js 20+ (recommended)
+- npm
+- OpenRouter API key
+- Speechify token (optional, only for audio playback)
+
+## Environment Variables
+
+Create `.env.local` in the project root:
+
+```env
+OPEN_ROUTER=your_openrouter_api_key
+NEXT_PUBLIC_SPEECHIFY_TOKEN=your_speechify_token
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Notes:
+- `OPEN_ROUTER` is used by `app/api/chat/route.ts`.
+- `NEXT_PUBLIC_SPEECHIFY_TOKEN` is read on the client for TTS.
+- If Speechify token is missing, text chat still works; audio playback is disabled.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Install and Run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `npm run dev` - start development server
+- `npm run build` - build for production
+- `npm run start` - run production server
+- `npm run lint` - run ESLint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```text
+app/
+  api/chat/
+    route.ts             # OpenRouter chat endpoint
+    prompts.ts           # System and helper prompts
+  components/chat/
+    ChatHeader.tsx
+    ChatMessages.tsx
+    ChatInput.tsx
+    AudioToggle.tsx
+  hooks/
+    useChat.ts           # Main chat/composable logic
+    useSpeechifyTTS.ts   # Speechify playback logic
+  types/
+    chat.ts
+  utils/
+    renderInlineMarkup.tsx
+  page.tsx               # Chat page composition
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Behavior
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `Enter` sends a message, `Shift+Enter` adds a new line.
+- Assistant messages can be auto-played when audio is enabled.
+- Audio can be toggled from the top-right corner; preference is saved in `localStorage`.
+- Replay plays the most recent generated audio clip.
+
+## Troubleshooting
+
+- `500` from `/api/chat`: verify `OPEN_ROUTER` key and account limits.
+- No audio: verify `NEXT_PUBLIC_SPEECHIFY_TOKEN` and browser autoplay permissions.
+- Empty model reply: check OpenRouter model availability and server logs.
